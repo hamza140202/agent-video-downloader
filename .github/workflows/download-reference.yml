@@ -19,6 +19,9 @@ jobs:
           curl -fsSL https://deno.land/install.sh | sh -s v2.0.0
           echo "$HOME/.deno/bin" >> $GITHUB_PATH
       - name: Download video (retry: -f best)
+        # This workflow is dispatch-only. The guard keeps a stray run with no
+        # input a clean no-op instead of a red X on main.
+        if: ${{ inputs.video_url != '' }}
         run: |
           mkdir -p out
           yt-dlp -f best \
@@ -29,6 +32,7 @@ jobs:
             -o 'out/reference.%(ext)s' \
             "${{ inputs.video_url }}"
       - name: Upload artifact
+        if: ${{ inputs.video_url != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: yt-reference
