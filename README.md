@@ -184,7 +184,29 @@ MIT. See [LICENSE](LICENSE).
 - PyPI: https://pypi.org/project/agent-video-downloader/
 - Issues: file on GitHub with the `metadata.extractor_chain` and `metadata.slots_tried` from your run's manifest attached
 
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `avd: command not found` | The console script is not on `PATH` | `pip install --force-reinstall agent-video-downloader`, or run `python -m avd` |
+| ffmpeg missing at download time | `agent-setup` was never run | `avd agent-setup` |
+| Rednote downloads fail | XHS-Downloader is not installed or is out of date | `avd agent-setup`, then retry once |
+| Every method fails for one URL | The platform changed its player or the public relay is down | `avd jobs` to see the chain, `avd replay <id>` to retry a dead-letter entry |
+| A file downloads but fails verification | Truncated or HTML payload saved as video | `avd verify <path>`; the manifest records which slot produced it |
+| Rate limits or blocks on a cloud host | Datacenter IPs are walled | Use the job queue with backoff, or a proxy farm (see `docs/`) |
+
 ## Changelog
+
+### v1.2.3 (2026-12-11) — repository hygiene
+- Removed three duplicate `download-reference` workflows. `download-reference.yml`, `-v2` and `-v3` were byte-identical, and `-v4` differed only in quoting; the duplicates were producing failing runs on the repo. One workflow remains.
+- CI now tests Python 3.13 as well as 3.10 to 3.12.
+- README: added a troubleshooting table and dropped the November portfolio-audit note.
+
+### v1.2.2 (2026-10-04) — examples genericised
+- Every example URL in `avd agent-setup`, `avd agent-instructions` and the batch template is now a placeholder rather than a real post, so the docs stop pointing at other people's videos. Test fixtures follow the same rule.
+
+### v1.2.1 (2026-10-03) — same change, first pass
+- The same clean-up landed here with one test fixture still carrying a real handle; 1.2.2 finished it. The repository history does not separate the two, so this entry is reconstructed from the published sdists.
 
 ### v1.2.0 (2026-10-03) — PyPI release
 - One-command install: `pip install agent-video-downloader && avd agent-setup`
@@ -215,10 +237,3 @@ MIT. See [LICENSE](LICENSE).
 - SQLite jobs table with resume / DLQ replay
 - 30/30 unit tests pass
 
----
-
-## Project status
-
-**Completed project** — verified in the portfolio audit of **7 November 2026** (README, codebase and project state reviewed).
-
-_Last verified: 7 November 2026_
